@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wii U Media Portal</title>
+    <style>
+        :root {
+            --wiiu-blue: #0096d2;
+            --wiiu-bg: #f7f7f7;
+            --wiiu-text: #444;
+            --wiiu-gray: #e0e0e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background-color: var(--wiiu-bg);
+            color: var(--wiiu-text);
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 50% 50%, #ffffff 0%, #f0f0f0 100%);
+        }
+
+        /* Top Bar mimicking System Menu */
+        header {
+            background-color: white;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom: 2px solid var(--wiiu-blue);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 24px;
+            color: var(--wiiu-blue);
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            color: #555;
+            font-weight: normal;
+        }
+
+        /* Main Content Area */
+        main {
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .video-container {
+            background: #000;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 25px;
+            border: 4px solid white;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Navigation Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .card:active {
+            transform: scale(0.95);
+            border-color: var(--wiiu-blue);
+            background-color: #f0faff;
+        }
+
+        .card img {
+            width: 100%;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            background: #ddd;
+        }
+
+        .card h3 {
+            margin: 0;
+            font-size: 16px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Controls / Inputs */
+        .controls {
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid var(--wiiu-gray);
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            background-color: var(--wiiu-blue);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 50px;
+            width: 100%;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #007bb0;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #007bb0;
+        }
+
+        /* Custom Message Box instead of Alert */
+        #msg-box {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 100px rgba(0,0,0,0.5);
+            z-index: 1000;
+            width: 80%;
+            text-align: center;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Wii U <span>Media Center</span></div>
+    </header>
+
+    <main>
+        <div class="video-container">
+            <video id="mainPlayer" controls poster="https://via.placeholder.com/1280x720/000000/FFFFFF?text=Select+a+Video">
+                <p>Your browser does not support HTML5 video. Try updating your console or check video encoding.</p>
+            </video>
+        </div>
+
+        <div id="playing-info" style="margin-bottom: 20px;">
+            <div class="status-badge" id="status">Wii U Optimized Mode</div>
+            <h2 id="videoTitle" style="margin: 0;">No Video Selected</h2>
+        </div>
+
+        <div class="grid" id="videoGrid">
+            <!-- Mock Items -->
+            <div class="card" onclick="loadVideo('Sample Video', 'https://www.w3schools.com/html/mov_bbb.mp4')">
+                <img src="https://via.placeholder.com/200x112/0096d2/FFFFFF?text=Big+Buck+Bunny" alt="Thumb">
+                <h3>Big Buck Bunny</h3>
+            </div>
+            <div class="card" onclick="showMsg('To add your own videos, use the URL bar below. Note: Wii U requires H.264 MP4 files.')">
+                <img src="https://via.placeholder.com/200x112/555555/FFFFFF?text=Custom+Source" alt="Thumb">
+                <h3>Add New Source</h3>
+            </div>
+        </div>
+
+        <div class="controls">
+            <h3>Direct Video URL</h3>
+            <p style="font-size: 14px; color: #666;">Paste a direct link to an .mp4 file here:</p>
+            <input type="text" id="videoUrl" placeholder="http://192.168.1.50:8096/stream/...">
+            <button onclick="playCustom()">Load to GamePad</button>
+        </div>
+    </main>
+
+    <div class="overlay" id="overlay"></div>
+    <div id="msg-box">
+        <p id="msg-text"></p>
+        <button onclick="closeMsg()" style="width: auto; padding: 10px 40px;">OK</button>
+    </div>
+
+    <script>
+        const player = document.getElementById('mainPlayer');
+        const titleText = document.getElementById('videoTitle');
+        const urlInput = document.getElementById('videoUrl');
+
+        function loadVideo(title, url) {
+            titleText.innerText = title;
+            player.src = url;
+            player.load();
+            player.play().catch(e => {
+                showMsg("Autoplay prevented. Please tap the video to start.");
+            });
+            // Scroll to top on GamePad for easier viewing
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function playCustom() {
+            const url = urlInput.value;
+            if (!url) {
+                showMsg("Please enter a valid URL.");
+                return;
+            }
+            if (!url.toLowerCase().endsWith('.mp4') && !url.includes('m3u8')) {
+                showMsg("Warning: This format might not be supported by the Wii U browser. MP4 is recommended.");
+            }
+            loadVideo("Custom Stream", url);
+        }
+
+        function showMsg(text) {
+            document.getElementById('msg-text').innerText = text;
+            document.getElementById('msg-box').style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+        }
+
+        function closeMsg() {
+            document.getElementById('msg-box').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        // Detect Wii U User Agent
+        window.onload = function() {
+            const ua = navigator.userAgent;
+            if (ua.indexOf('Nintendo WiiU') !== -1) {
+                document.getElementById('status').innerText = "Wii U Detected - Hardware Acceleration On";
+            }
+        };
+    </script>
+</body>
+</html>
